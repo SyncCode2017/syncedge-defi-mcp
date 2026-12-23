@@ -1,0 +1,31 @@
+{
+    "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name": "io.github.SyncCode2017/syncedge-defi-mcp",
+    "title": "SyncEdge DeFi Risk Tools",
+    "description": "Pre-swap safety and on-chain risk telemetry for AI agents: ERC-20 honeypot checks, DEX liquidity-depth scans and Aave V3 liquidation-risk snapshots on Base, Ethereum, Arbitrum and Robinhood. Backed by pay-per-event Apify Actors.",
+    "version": "1.0.0",
+    "websiteUrl": "https://apify.com/syncedge_solutions",
+    "repository": {
+        "url": "https://github.com/SyncCode2017/syncedge-defi-mcp",
+        "source": "github"
+    },
+    "packages": [
+        {
+            "registryType": "npm",
+            "identifier": "syncedge-defi-mcp",
+            "version": "1.0.0",
+            "transport": {
+                "type": "stdio"
+            },
+            "runtimeHint": "npx",
+            "environmentVariables": [
+                {
+                    "name": "APIFY_TOKEN",
+                    "description": "Apify personal API token (Apify Console -> Settings -> API & Integrations). The tools run pay-per-event Apify Actors on this account.",
+                    "isRequired": true,
+                    "isSecret": true
+                }
+            ]
+        }
+    ]
+}

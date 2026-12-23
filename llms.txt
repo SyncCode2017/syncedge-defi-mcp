@@ -1,0 +1,26 @@
+# SyncEdge DeFi MCP
+
+> MCP server that gives AI agents four DeFi risk tools — ERC-20 honeypot checks, DEX liquidity-depth scans and Aave V3 liquidation-risk snapshots — backed by pay-per-event Apify Actors on Base, Ethereum, Arbitrum and Robinhood.
+
+Install: `npx -y syncedge-defi-mcp` (stdio). Required env: `APIFY_TOKEN`. Every tool call runs an Apify Actor on the caller's Apify account; results are risk telemetry from public on-chain data, never financial advice.
+
+## MCP tools
+
+- `check_token_honeypot`: ERC-20 honeypot / rug-pull / fee-on-transfer safety gate. Call before recommending, simulating or signing any DEX swap. Returns `safe`, `recommendation` (SAFE | MONITOR | BLOCK), `riskScore`, `warnings`, per-check table. Chains: base, robinhood. Cost: $0.01 per validated token.
+- `scan_liquidity_pools`: Uniswap V2/V3/V4, Aerodrome V2/Slipstream and PancakeSwap pool scanner (`mode=scan` for a token, `mode=newPools` for newly created pools). Returns TVL in WETH, price, liquidity, fee tier, hooks. Chains: base, robinhood. Cost: $0.002 per returned pool row.
+- `scan_aave_liquidations`: Aave V3 health-factor and liquidation-risk snapshot (modes: atRisk, wallets, heatmap, summary, alerts, export), 60 s snapshot delay. Chains: base, ethereum, arbitrum. Cost: standard per-event price.
+- `scan_aave_liquidations_premium`: same rows and modes with a 15 s snapshot delay; use only when latency matters. Cost: about 4x the standard price.
+
+## Apify Actors
+
+- [Token Validation & Honeypot Detector](https://apify.com/syncedge_solutions/token-honeypot-detector): Actor ID `FTaXL8fxmDkxxMsRf`, slug `syncedge_solutions/token-honeypot-detector`. ERC-20 honeypot check, pre-swap safety gate, rug pull detection, fee-on-transfer.
+- [Liquidity & Pool Scanner](https://apify.com/syncedge_solutions/liquidity-pool-scanner): Actor ID `57spwUSwxjgCXo2rN`, slug `syncedge_solutions/liquidity-pool-scanner`. Uniswap V3/Aerodrome LP scanner, liquidity depth, TVL telemetry.
+- [Aave V3 Multichain Liquidation Risk Radar](https://apify.com/syncedge_solutions/aave-v3-multichain-liquidation-risk-radar): Actor ID `NYdzcCRFzHztkPlNZ`, slug `syncedge_solutions/aave-v3-multichain-liquidation-risk-radar`. Aave V3 health factor, liquidation risk, borrower telemetry, multichain DeFi (60 s delay).
+- [Aave V3 Multichain Liquidation Risk Radar — Premium (15s)](https://apify.com/syncedge_solutions/aave-v3-multichain-liquidation-risk-radar-premium): Actor ID `cXMibmxAprKAWiDoI`, slug `syncedge_solutions/aave-v3-multichain-liquidation-risk-radar-premium`. Same Aave V3 health-factor telemetry with a 15 s delay.
+- [Syllabus Resource Aggregator](https://apify.com/syncedge_solutions/syllabus-resource-aggregator): Actor ID `e6cJRFbKODXpz2MW2`, slug `syncedge_solutions/syllabus-resource-aggregator`. Structured learning syllabus JSON, EdTech RAG dataset, course aggregator.
+
+## Docs
+
+- [README](https://github.com/SyncCode2017/syncedge-defi-mcp#readme): client setup (Claude Desktop, Cursor), tool reference, sample input/output, system prompt snippet.
+- [npm package](https://www.npmjs.com/package/syncedge-defi-mcp)
+- [Publishing notes](https://github.com/SyncCode2017/syncedge-defi-mcp/blob/main/docs/PUBLISHING.md)
