@@ -17,3 +17,6 @@ npm-debug.log*
 coverage/
 tmp/
 *.tgz
+
+# local-only docs — kept on disk, never pushed
+docs/

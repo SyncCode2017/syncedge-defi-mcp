@@ -23,4 +23,3 @@ Install: `npx -y syncedge-defi-mcp` (stdio). Required env: `APIFY_TOKEN`. Every 
 
 - [README](https://github.com/SyncCode2017/syncedge-defi-mcp#readme): client setup (Claude Desktop, Cursor), tool reference, sample input/output, system prompt snippet.
 - [npm package](https://www.npmjs.com/package/syncedge-defi-mcp)
-- [Publishing notes](https://github.com/SyncCode2017/syncedge-defi-mcp/blob/main/docs/PUBLISHING.md)
