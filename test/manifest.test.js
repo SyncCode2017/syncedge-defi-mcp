@@ -39,6 +39,7 @@ test('server.json is a valid registry manifest for the npm package', () => {
     assert.equal(serverJson.name, pkg.mcpName)
     assert.equal(serverJson.version, pkg.version)
     assert.ok(serverJson.description.length >= 30, 'registry description is long enough to be indexed')
+    assert.ok(serverJson.description.length <= 100, 'the registry rejects descriptions longer than 100 chars')
     assert.equal(serverJson.repository.source, 'github')
     assert.equal(serverJson.repository.url, 'https://github.com/SyncCode2017/syncedge-defi-mcp')
 

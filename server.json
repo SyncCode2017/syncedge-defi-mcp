@@ -2,7 +2,7 @@
     "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
     "name": "io.github.SyncCode2017/syncedge-defi-mcp",
     "title": "SyncEdge DeFi Risk Tools",
-    "description": "Pre-swap safety and on-chain risk telemetry for AI agents: ERC-20 honeypot checks, DEX liquidity-depth scans and Aave V3 liquidation-risk snapshots on Base, Ethereum, Arbitrum and Robinhood. Backed by pay-per-event Apify Actors.",
+    "description": "MCP server: ERC-20 honeypot checks, DEX liquidity depth and Aave V3 liquidation risk for AI agents.",
     "version": "1.0.0",
     "websiteUrl": "https://apify.com/syncedge_solutions",
     "repository": {
