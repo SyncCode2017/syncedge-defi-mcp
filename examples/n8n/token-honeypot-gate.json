@@ -1,0 +1,334 @@
+{
+  "name": "Token honeypot gate -> webhook API",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "token-honeypot-gate",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b2c0a1e0-0002-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b2c0a1e0-0002-4000-8000-0000000000ff"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-token",
+              "leftValue": "={{ $json.body.token || $json.body.address }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b2c0a1e0-0002-4000-8000-000000000002",
+      "name": "Has token?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ allowed: false, verdict: 'INVALID_INPUT', reasons: ['POST a JSON body with token (or address): an ERC-20 contract, 0x + 40 hex characters'], disclaimer: 'Heuristic telemetry from public on-chain data. Not financial advice.' }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "b2c0a1e0-0002-4000-8000-000000000003",
+      "name": "Respond 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/syncedge_solutions~token-honeypot-detector/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "clean",
+              "value": "true"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ token: $json.body.token || $json.body.address, defaultChain: $json.body.chain || 'base', walletAddress: $json.body.walletAddress, checkSourceCode: true }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "b2c0a1e0-0002-4000-8000-000000000004",
+      "name": "Apify honeypot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        400,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "apify-token",
+          "name": "Apify token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-block",
+              "leftValue": "={{ $json.recommendation }}",
+              "rightValue": "BLOCK",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-invalid",
+              "leftValue": "={{ $json.recommendation }}",
+              "rightValue": "INVALID_INPUT",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "b2c0a1e0-0002-4000-8000-000000000005",
+      "name": "Is token blocked?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/syncedge_solutions~liquidity-pool-scanner/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "clean",
+              "value": "true"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mode: 'scan', token: $('Apify honeypot').first().json.tokenAddress || $('Webhook').first().json.body.token || $('Webhook').first().json.body.address, defaultChain: $('Apify honeypot').first().json.chain || 'base', maxPools: 5, sortBy: 'tvl' }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "b2c0a1e0-0002-4000-8000-000000000006",
+      "name": "Apify liquidity",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        800,
+        -100
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "apify-token",
+          "name": "Apify token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Honeypot row + pool rows -> one gate decision, same rules as examples/langchain_pre_swap_guard.py\nconst request = $('Webhook').first().json.body || {};\nconst honeypot = $('Apify honeypot').first().json || {};\nconst pools = $input.all().map((item) => item.json).filter((row) => row && row.poolAddress);\nconst minTvlWeth = typeof request.minTvlWeth === 'number' ? request.minTvlWeth : 1;\n\nlet best = null;\nfor (const pool of pools) {\n  const tvl = typeof pool.tvlWethEstimate === 'number'\n    ? pool.tvlWethEstimate\n    : (typeof pool.liquidityWeth === 'number' ? pool.liquidityWeth : null);\n  if (tvl === null) continue;\n  if (!best || tvl > best.tvl) best = { pool, tvl };\n}\n\nlet verdict = 'SAFE';\nconst reasons = [`honeypot verdict is ${honeypot.recommendation} (safe=${honeypot.safe})`];\nif (!best) {\n  verdict = 'MONITOR';\n  reasons.push('no pool with readable liquidity was found, so depth is unknown');\n} else if (best.tvl < minTvlWeth) {\n  verdict = 'MONITOR';\n  reasons.push(`deepest pool holds about ${best.tvl} WETH of TVL, below the ${minTvlWeth} WETH floor`);\n} else {\n  reasons.push(`deepest pool holds about ${best.tvl} WETH of TVL`);\n}\n\nreturn [\n  {\n    json: {\n      allowed: verdict === 'SAFE',\n      verdict,\n      token: {\n        address: honeypot.tokenAddress || request.token || request.address,\n        chain: honeypot.chain || request.chain || 'base',\n        symbol: honeypot.symbol || null,\n      },\n      honeypot: {\n        safe: honeypot.safe,\n        recommendation: honeypot.recommendation,\n        riskScore: honeypot.riskScore,\n        warnings: honeypot.warnings || [],\n        errors: honeypot.errors || [],\n      },\n      liquidity: {\n        poolCount: pools.length,\n        bestTvlWeth: best ? best.tvl : null,\n        minTvlWeth,\n        bestPool: best ? best.pool : null,\n      },\n      reasons,\n      disclaimer: 'Heuristic telemetry from public on-chain data, snapshotted at run time. Not financial advice.',\n    },\n  },\n];\n"
+      },
+      "id": "b2c0a1e0-0002-4000-8000-000000000007",
+      "name": "Compose verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// A BLOCK verdict never reaches the liquidity scan, so a blocked token costs one validation ($0.01).\nconst request = $('Webhook').first().json.body || {};\nconst honeypot = $('Apify honeypot').first().json || {};\nconst reasons = [].concat(honeypot.errors || [], honeypot.warnings || []).slice(0, 5);\nif (reasons.length === 0) reasons.push(`honeypot verdict is ${honeypot.recommendation}`);\n\nreturn [\n  {\n    json: {\n      allowed: false,\n      verdict: 'BLOCK',\n      token: {\n        address: honeypot.tokenAddress || request.token || request.address,\n        chain: honeypot.chain || request.chain || 'base',\n        symbol: honeypot.symbol || null,\n      },\n      honeypot: {\n        safe: honeypot.safe,\n        recommendation: honeypot.recommendation,\n        riskScore: honeypot.riskScore,\n        warnings: honeypot.warnings || [],\n        errors: honeypot.errors || [],\n      },\n      liquidity: {\n        poolCount: 0,\n        bestTvlWeth: null,\n        minTvlWeth: typeof request.minTvlWeth === 'number' ? request.minTvlWeth : 1,\n        bestPool: null,\n        skipped: 'honeypot verdict is BLOCK - the liquidity scan was not run',\n      },\n      reasons,\n      disclaimer: 'Heuristic telemetry from public on-chain data, snapshotted at run time. Not financial advice.',\n    },\n  },\n];\n"
+      },
+      "id": "b2c0a1e0-0002-4000-8000-000000000008",
+      "name": "Blocked verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "b2c0a1e0-0002-4000-8000-000000000009",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1200,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Has token?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has token?": {
+      "main": [
+        [
+          {
+            "node": "Apify honeypot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify honeypot": {
+      "main": [
+        [
+          {
+            "node": "Is token blocked?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is token blocked?": {
+      "main": [
+        [
+          {
+            "node": "Blocked verdict",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Apify liquidity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify liquidity": {
+      "main": [
+        [
+          {
+            "node": "Compose verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose verdict": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Blocked verdict": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

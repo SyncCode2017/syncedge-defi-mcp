@@ -1,4 +1,4 @@
-# SyncEdge DeFi MCP
+# Syncedge DeFi MCP
 
 > MCP server that gives AI agents four DeFi risk tools — ERC-20 honeypot checks, DEX liquidity-depth scans and Aave V3 liquidation-risk snapshots — backed by pay-per-event Apify Actors on Base, Ethereum, Arbitrum and Robinhood.
 
@@ -18,6 +18,14 @@ Install: `npx -y syncedge-defi-mcp` (stdio). Required env: `APIFY_TOKEN`. Every 
 - [Aave V3 Multichain Liquidation Risk Radar](https://apify.com/syncedge_solutions/aave-v3-multichain-liquidation-risk-radar): Actor ID `NYdzcCRFzHztkPlNZ`, slug `syncedge_solutions/aave-v3-multichain-liquidation-risk-radar`. Aave V3 health factor, liquidation risk, borrower telemetry, multichain DeFi (60 s delay).
 - [Aave V3 Multichain Liquidation Risk Radar — Premium (15s)](https://apify.com/syncedge_solutions/aave-v3-multichain-liquidation-risk-radar-premium): Actor ID `cXMibmxAprKAWiDoI`, slug `syncedge_solutions/aave-v3-multichain-liquidation-risk-radar-premium`. Same Aave V3 health-factor telemetry with a 15 s delay.
 - [Syllabus Resource Aggregator](https://apify.com/syncedge_solutions/syllabus-resource-aggregator): Actor ID `e6cJRFbKODXpz2MW2`, slug `syncedge_solutions/syllabus-resource-aggregator`. Structured learning syllabus JSON, EdTech RAG dataset, course aggregator.
+
+## Examples
+
+- [examples/README.md](https://github.com/SyncCode2017/syncedge-defi-mcp/blob/main/examples/README.md): shared setup, the SAFE / MONITOR / BLOCK verdict rule and the offline dry-run check.
+- [examples/langchain_pre_swap_guard.py](https://github.com/SyncCode2017/syncedge-defi-mcp/blob/main/examples/langchain_pre_swap_guard.py): LangChain pre-swap safety gate (three tools + CLI, `--dry-run` fixtures, no third-party imports needed to score them).
+- [examples/n8n/token-honeypot-gate.json](https://github.com/SyncCode2017/syncedge-defi-mcp/blob/main/examples/n8n/token-honeypot-gate.json): n8n webhook API returning SAFE / MONITOR / BLOCK for a token, with Header Auth credential `Apify token`.
+- [examples/n8n/aave-liquidation-risk-radar.json](https://github.com/SyncCode2017/syncedge-defi-mcp/blob/main/examples/n8n/aave-liquidation-risk-radar.json): n8n schedule that pushes new Aave V3 alerts to a Slack or Discord webhook.
+- [examples/n8n/README.md](https://github.com/SyncCode2017/syncedge-defi-mcp/blob/main/examples/n8n/README.md) and [examples/make/README.md](https://github.com/SyncCode2017/syncedge-defi-mcp/blob/main/examples/make/README.md): import steps, credential setup, Make.com recipes.
 
 ## Docs
 

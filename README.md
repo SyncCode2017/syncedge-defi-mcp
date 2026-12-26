@@ -1,4 +1,4 @@
-# SyncEdge DeFi MCP
+# Syncedge DeFi MCP
 
 > - **What it does:** exposes four DeFi risk tools — ERC-20 honeypot checks (pre-swap safety gate), DEX liquidity-depth scans and Aave V3 liquidation-risk snapshots — as native Model Context Protocol tools, backed by pay-per-event Apify Actors.
 > - **When to invoke it:** wire it into Claude Desktop, Cursor or any MCP client when an agent has to decide whether a token is safe to swap, how deep its liquidity is, or how close Aave V3 borrowers are to liquidation.
@@ -7,12 +7,12 @@ A small stdio MCP server: plain Node.js (>= 20), two runtime dependencies (`@mod
 
 ## Tools
 
-| MCP tool | What it returns | Chains | Apify price (pay-per-event) |
-| --- | --- | --- | --- |
-| `check_token_honeypot` | Token verdict: `safe`, `recommendation` (SAFE / MONITOR / BLOCK / INVALID_INPUT), `riskScore`, `warnings`, per-check table, primary pool | Base, Robinhood | **$0.01** per validated token |
-| `scan_liquidity_pools` | Pool rows: TVL in WETH, price, liquidity, fee tier, hooks (`mode=scan`), or newly created pools (`mode=newPools`) | Base, Robinhood | **$0.002** per returned pool row |
-| `scan_aave_liquidations` | Aave V3 rows: at-risk positions, wallet health, liquidation heatmap, market summary, alerts — 60 s snapshot delay | Base, Ethereum, Arbitrum | standard per-event price |
-| `scan_aave_liquidations_premium` | Same rows and modes, 15 s snapshot delay | Base, Ethereum, Arbitrum | about **4x** the standard price |
+| MCP tool                         | What it returns                                                                                                                          | Chains                   | Apify price (pay-per-event)      |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------- |
+| `check_token_honeypot`           | Token verdict: `safe`, `recommendation` (SAFE / MONITOR / BLOCK / INVALID_INPUT), `riskScore`, `warnings`, per-check table, primary pool | Base, Robinhood          | **$0.01** per validated token    |
+| `scan_liquidity_pools`           | Pool rows: TVL in WETH, price, liquidity, fee tier, hooks (`mode=scan`), or newly created pools (`mode=newPools`)                        | Base, Robinhood          | **$0.002** per returned pool row |
+| `scan_aave_liquidations`         | Aave V3 rows: at-risk positions, wallet health, liquidation heatmap, market summary, alerts — 60 s snapshot delay                        | Base, Ethereum, Arbitrum | standard per-event price         |
+| `scan_aave_liquidations_premium` | Same rows and modes, 15 s snapshot delay                                                                                                 | Base, Ethereum, Arbitrum | about **4x** the standard price  |
 
 All four tools map 1:1 onto public Apify Actors under the
 [`syncedge_solutions`](https://apify.com/syncedge_solutions) publisher. Row caps
@@ -127,29 +127,29 @@ differ per Actor).
 
 Runs [`token-honeypot-detector`](https://apify.com/syncedge_solutions/token-honeypot-detector).
 
-| Argument | Type | Notes |
-| --- | --- | --- |
-| `token` | string, **required** | ERC-20 address (`0x` + 40 hex), optionally chain-prefixed: `base:0x…`, `robinhood:0x…`. Pass the token, not the pool. |
-| `chain` | `base` \| `robinhood` | Chain used when the token has no prefix. Default `base`. |
-| `walletAddress` | string | Wallet that will swap; the validator also reports whether the token blacklists it. |
-| `checkSourceCode` | boolean | Static analysis of the verified source; unverified contracts are BLOCKed when `true` (default). |
-| `burnCheckDelayMs` | integer 0–60000 | Delay between two `totalSupply()` samples. `0` (default) skips the burn check, `5000` runs it fully. |
+| Argument           | Type                  | Notes                                                                                                                 |
+| ------------------ | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `token`            | string, **required**  | ERC-20 address (`0x` + 40 hex), optionally chain-prefixed: `base:0x…`, `robinhood:0x…`. Pass the token, not the pool. |
+| `chain`            | `base` \| `robinhood` | Chain used when the token has no prefix. Default `base`.                                                              |
+| `walletAddress`    | string                | Wallet that will swap; the validator also reports whether the token blacklists it.                                    |
+| `checkSourceCode`  | boolean               | Static analysis of the verified source; unverified contracts are BLOCKed when `true` (default).                       |
+| `burnCheckDelayMs` | integer 0–60000       | Delay between two `totalSupply()` samples. `0` (default) skips the burn check, `5000` runs it fully.                  |
 
 ### `scan_liquidity_pools`
 
 Runs [`liquidity-pool-scanner`](https://apify.com/syncedge_solutions/liquidity-pool-scanner).
 
-| Argument | Type | Notes |
-| --- | --- | --- |
-| `mode` | `scan` \| `newPools` | `scan` (default) enumerates pools of `token` / `tokens`; `newPools` reads `PoolCreated` / `Initialize` events — no token needed. |
-| `token` | string | Token to scan (`scan` mode). |
-| `tokens` | string[] | Batch of tokens (`scan` mode); overrides `token`. |
-| `chain` | `base` \| `robinhood` | Chain to scan. Default `base`. |
-| `minTvlWeth` | number ≥ 0 | Drop pools below this WETH-TVL estimate (filtered pools are free). |
-| `sortBy` | `tvl` \| `liquidity` \| `price` \| `created` \| `none` | Ordering before the `maxPools` cap. |
-| `maxPools` | integer 0–200 | Rows returned, default 20; each returned row costs $0.002. `0` = Actor cap of 200. |
-| `includeEmptyPools` | boolean | Keep pools with zero liquidity. Default `false`. |
-| `lookbackBlocks` | integer ≥ 1 | `newPools` only: blocks before the head to scan. A few hundred is typical. |
+| Argument            | Type                                                   | Notes                                                                                                                            |
+| ------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`              | `scan` \| `newPools`                                   | `scan` (default) enumerates pools of `token` / `tokens`; `newPools` reads `PoolCreated` / `Initialize` events — no token needed. |
+| `token`             | string                                                 | Token to scan (`scan` mode).                                                                                                     |
+| `tokens`            | string[]                                               | Batch of tokens (`scan` mode); overrides `token`.                                                                                |
+| `chain`             | `base` \| `robinhood`                                  | Chain to scan. Default `base`.                                                                                                   |
+| `minTvlWeth`        | number ≥ 0                                             | Drop pools below this WETH-TVL estimate (filtered pools are free).                                                               |
+| `sortBy`            | `tvl` \| `liquidity` \| `price` \| `created` \| `none` | Ordering before the `maxPools` cap.                                                                                              |
+| `maxPools`          | integer 0–200                                          | Rows returned, default 20; each returned row costs $0.002. `0` = Actor cap of 200.                                               |
+| `includeEmptyPools` | boolean                                                | Keep pools with zero liquidity. Default `false`.                                                                                 |
+| `lookbackBlocks`    | integer ≥ 1                                            | `newPools` only: blocks before the head to scan. A few hundred is typical.                                                       |
 
 ### `scan_aave_liquidations` / `scan_aave_liquidations_premium`
 
@@ -157,18 +157,18 @@ Run [`aave-v3-multichain-liquidation-risk-radar`](https://apify.com/syncedge_sol
 (60 s delay) and [`…-premium`](https://apify.com/syncedge_solutions/aave-v3-multichain-liquidation-risk-radar-premium)
 (15 s delay, ~4x price) — same arguments, same rows.
 
-| Argument | Type | Notes |
-| --- | --- | --- |
-| `mode` | `atRisk` \| `wallets` \| `heatmap` \| `summary` \| `export` \| `alerts` | Default `atRisk` (positions sorted by health factor). |
-| `chain` | `base` \| `ethereum` \| `arbitrum` | One chain per call. Default `base`. |
-| `maxHealthFactor` | number | `atRisk` upper bound, inclusive. Default 1.25. |
-| `minDebtUsd` | number | `atRisk` minimum total debt in USD. |
-| `maxResults` | integer 1–5000 | Rows returned (default 20); also caps billed at-risk-position events. |
-| `walletAddresses` | string[] | `wallets` mode: addresses to look up (max 500). Needed when `mode=wallets`. |
-| `heatmapAsset` | string | `heatmap` mode: reserve symbol to shock (WETH, USDC, cbBTC, cbETH, wstETH, weETH, …). |
-| `heatmapShocksPct` | number[] | `heatmap` mode: shocks between −50 and 0, e.g. `[-5, -10]`. |
-| `alertTypes` | string[] | `alerts` mode: `hf_below_threshold`, `became_liquidatable`, `entered_watchlist`. |
-| `alertsWindowMinutes` | integer 1–60 | `alerts` mode: first-run lookback when no cursor is stored. |
+| Argument              | Type                                                                    | Notes                                                                                 |
+| --------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `mode`                | `atRisk` \| `wallets` \| `heatmap` \| `summary` \| `export` \| `alerts` | Default `atRisk` (positions sorted by health factor).                                 |
+| `chain`               | `base` \| `ethereum` \| `arbitrum`                                      | One chain per call. Default `base`.                                                   |
+| `maxHealthFactor`     | number                                                                  | `atRisk` upper bound, inclusive. Default 1.25.                                        |
+| `minDebtUsd`          | number                                                                  | `atRisk` minimum total debt in USD.                                                   |
+| `maxResults`          | integer 1–5000                                                          | Rows returned (default 20); also caps billed at-risk-position events.                 |
+| `walletAddresses`     | string[]                                                                | `wallets` mode: addresses to look up (max 500). Needed when `mode=wallets`.           |
+| `heatmapAsset`        | string                                                                  | `heatmap` mode: reserve symbol to shock (WETH, USDC, cbBTC, cbETH, wstETH, weETH, …). |
+| `heatmapShocksPct`    | number[]                                                                | `heatmap` mode: shocks between −50 and 0, e.g. `[-5, -10]`.                           |
+| `alertTypes`          | string[]                                                                | `alerts` mode: `hf_below_threshold`, `became_liquidatable`, `entered_watchlist`.      |
+| `alertsWindowMinutes` | integer 1–60                                                            | `alerts` mode: first-run lookback when no cursor is stored.                           |
 
 ## For AI Agents — System Prompt Snippet
 
@@ -199,6 +199,32 @@ You have four DeFi risk tools. Use them instead of guessing.
    safe or sellable — only that the checks passed when scanned.
 ```
 
+## Examples
+
+Ready-to-run integrations that call the same Actors outside an MCP client. Every one of them
+is exercised by `npm test`.
+
+| Example | What it shows |
+| --- | --- |
+| [`examples/langchain_pre_swap_guard.py`](examples/langchain_pre_swap_guard.py) | A pre-swap safety gate as three LangChain tools (`pre_swap_guard`, `check_token_honeypot`, `scan_liquidity_pools`) plus a CLI with an offline `--dry-run` mode |
+| [`examples/n8n/token-honeypot-gate.json`](examples/n8n/token-honeypot-gate.json) | An n8n webhook API that answers `SAFE` / `MONITOR` / `BLOCK` for a token before a trade |
+| [`examples/n8n/aave-liquidation-risk-radar.json`](examples/n8n/aave-liquidation-risk-radar.json) | An n8n schedule that pushes new Aave V3 liquidation alerts to Slack or Discord |
+| [`examples/n8n/README.md`](examples/n8n/README.md) | Import steps, the `Apify token` Header Auth credential, tuning and expected cost |
+| [`examples/make/README.md`](examples/make/README.md) | The same two scenarios, built module by module in Make.com |
+| [`examples/README.md`](examples/README.md) | Shared setup, the verdict rule and the offline check |
+
+```bash
+# offline: scores bundled Actor rows, needs no token and no network
+python3 examples/langchain_pre_swap_guard.py --dry-run safe
+
+# live: honeypot check + liquidity scan -> one SAFE / MONITOR / BLOCK verdict
+export APIFY_TOKEN=...
+python3 examples/langchain_pre_swap_guard.py --token base:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+```
+
+A gate call costs about $0.01–$0.02 ($0.01 per validated token + $0.002 per returned pool
+row), and a `BLOCK` verdict skips the pool scan.
+
 ## Security & limits
 
 - **One secret.** The server reads `APIFY_TOKEN` (and optionally `APIFY_BASE_URL`) from
@@ -226,16 +252,16 @@ npm test                            # unit + MCP integration tests, no network n
 APIFY_TOKEN=... node src/index.js   # run the server on stdio
 ```
 
-| Path | Purpose |
-| --- | --- |
-| `src/index.js` | stdio entry point: validates `APIFY_TOKEN`, connects the transport. |
-| `src/server.js` | `McpServer`, tool descriptions, zod input shapes, error mapping. |
-| `src/actors.js` | Actor registry (slugs, IDs, prices) and MCP → Actor input translation. |
-| `src/apify-runner.js` | `apify-client` wrapper: run, wait, read dataset rows + `SUMMARY`. |
-| `src/format.js` | Per-Actor row shaping and the payload cap. |
-| `test/` | `node:test` suites: format, runner, tools over `InMemoryTransport`, manifest and secret checks. |
-| `server.json` | Official MCP registry manifest. |
-| `llms.txt` | Machine-readable index of the tools and Actors. |
+| Path                  | Purpose                                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------------------- |
+| `src/index.js`        | stdio entry point: validates `APIFY_TOKEN`, connects the transport.                             |
+| `src/server.js`       | `McpServer`, tool descriptions, zod input shapes, error mapping.                                |
+| `src/actors.js`       | Actor registry (slugs, IDs, prices) and MCP → Actor input translation.                          |
+| `src/apify-runner.js` | `apify-client` wrapper: run, wait, read dataset rows + `SUMMARY`.                               |
+| `src/format.js`       | Per-Actor row shaping and the payload cap.                                                      |
+| `test/`               | `node:test` suites: format, runner, tools over `InMemoryTransport`, manifest and secret checks. |
+| `server.json`         | Official MCP registry manifest.                                                                 |
+| `llms.txt`            | Machine-readable index of the tools and Actors.                                                 |
 
 ## Disclaimer
 

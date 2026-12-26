@@ -20,3 +20,7 @@ tmp/
 
 # local-only docs — kept on disk, never pushed
 docs/
+
+# python examples
+__pycache__/
+*.pyc
