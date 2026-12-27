@@ -5,6 +5,10 @@
 
 A small stdio MCP server: plain Node.js (>= 20), two runtime dependencies (`@modelcontextprotocol/sdk`, `apify-client`) and one required secret — your `APIFY_TOKEN`. Every tool call runs a published Apify Actor on your Apify account and returns compact JSON, capped so one call cannot flood a model's context window. Output always goes to stdout as MCP JSON; logs go to stderr.
 
+[![Syncedge DeFi Risk Tools MCP server](https://mcprush.com/badge/syncedge-defi-risk-tools-mcp/card.svg)](https://mcprush.com/to/syncedge-defi-risk-tools-mcp?ref=badge)
+
+[![Syncedge DeFi Risk Tools MCP server](https://mcprush.com/badge/syncedge-defi-risk-tools-mcp/card.svg)](https://mcprush.com/to/syncedge-defi-risk-tools-mcp?ref=badge)
+
 ## Tools
 
 | MCP tool                         | What it returns                                                                                                                          | Chains                   | Apify price (pay-per-event)      |
@@ -204,14 +208,14 @@ You have four DeFi risk tools. Use them instead of guessing.
 Ready-to-run integrations that call the same Actors outside an MCP client. Every one of them
 is exercised by `npm test`.
 
-| Example | What it shows |
-| --- | --- |
-| [`examples/langchain_pre_swap_guard.py`](examples/langchain_pre_swap_guard.py) | A pre-swap safety gate as three LangChain tools (`pre_swap_guard`, `check_token_honeypot`, `scan_liquidity_pools`) plus a CLI with an offline `--dry-run` mode |
-| [`examples/n8n/token-honeypot-gate.json`](examples/n8n/token-honeypot-gate.json) | An n8n webhook API that answers `SAFE` / `MONITOR` / `BLOCK` for a token before a trade |
-| [`examples/n8n/aave-liquidation-risk-radar.json`](examples/n8n/aave-liquidation-risk-radar.json) | An n8n schedule that pushes new Aave V3 liquidation alerts to Slack or Discord |
-| [`examples/n8n/README.md`](examples/n8n/README.md) | Import steps, the `Apify token` Header Auth credential, tuning and expected cost |
-| [`examples/make/README.md`](examples/make/README.md) | The same two scenarios, built module by module in Make.com |
-| [`examples/README.md`](examples/README.md) | Shared setup, the verdict rule and the offline check |
+| Example                                                                                          | What it shows                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`examples/langchain_pre_swap_guard.py`](examples/langchain_pre_swap_guard.py)                   | A pre-swap safety gate as three LangChain tools (`pre_swap_guard`, `check_token_honeypot`, `scan_liquidity_pools`) plus a CLI with an offline `--dry-run` mode |
+| [`examples/n8n/token-honeypot-gate.json`](examples/n8n/token-honeypot-gate.json)                 | An n8n webhook API that answers `SAFE` / `MONITOR` / `BLOCK` for a token before a trade                                                                        |
+| [`examples/n8n/aave-liquidation-risk-radar.json`](examples/n8n/aave-liquidation-risk-radar.json) | An n8n schedule that pushes new Aave V3 liquidation alerts to Slack or Discord                                                                                 |
+| [`examples/n8n/README.md`](examples/n8n/README.md)                                               | Import steps, the `Apify token` Header Auth credential, tuning and expected cost                                                                               |
+| [`examples/make/README.md`](examples/make/README.md)                                             | The same two scenarios, built module by module in Make.com                                                                                                     |
+| [`examples/README.md`](examples/README.md)                                                       | Shared setup, the verdict rule and the offline check                                                                                                           |
 
 ```bash
 # offline: scores bundled Actor rows, needs no token and no network
